@@ -1,6 +1,9 @@
 import express from "express";
+import "dotenv/config";
+import mongoose from "mongoose";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
 import cors from "cors";
 import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
@@ -10,6 +13,18 @@ import CoursesRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
+
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz";
+// If MongoDB can't be reached, log it and keep the server running,
+// so /lab6/connection can report the problem instead of the server crashing
+try {
+  await mongoose.connect(CONNECTION_STRING, { serverSelectionTimeoutMS: 5000 });
+  console.log(`Connected to MongoDB database "${mongoose.connection.name}"`);
+} catch (error) {
+  console.error("Could not connect to MongoDB:", error.message);
+}
 
 const app = express();
 app.use(cors({
@@ -31,11 +46,12 @@ if (process.env.SERVER_ENV !== "development") {
 app.use(session(sessionOptions));
 app.use(express.json());
 
-UserRoutes(app, db);
+UserRoutes(app);
 CoursesRoutes(app, db);
 ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
 Lab5(app);
+Lab6(app);
 Hello(app);
 app.listen(process.env.PORT || 4000)

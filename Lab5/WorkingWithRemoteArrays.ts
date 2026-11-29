@@ -50,16 +50,16 @@ export default function WorkingWithRemoteArrays(app) {
     todos.splice(todoIndex, 1);
     res.json(todos);
   };
-const deleteTodo = (req, res) => {
-  const { id } = req.params;
-  const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
-  if (todoIndex === -1) {
-    res.status(404).json({ message: `Unable to delete Todo with ID ${id}` });
-    return;
-  }
-  todos.splice(todoIndex, 1);
-  res.sendStatus(200);
-};
+  const deleteTodo = (req, res) => {
+    const { id } = req.params;
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
+    if (todoIndex === -1) {
+      res.status(404).json({ message: `Unable to delete Todo with ID ${id}` });
+      return;
+    }
+    todos.splice(todoIndex, 1);
+    res.sendStatus(200);
+  };
   const updateTodoTitle = (req, res) => {
     const { id, title } = req.params;
     const todo = todos.find((t) => t.id === parseInt(id));
@@ -79,16 +79,18 @@ const deleteTodo = (req, res) => {
     todo.description = description;
     res.json(todos);
   };
-const updateTodo = (req, res) => {
-  const { id } = req.params;
-  const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
-  if (todoIndex === -1) {
-    res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
-    return;
-  }
-  todos = todos.map((t) => (t.id === parseInt(id) ? { ...t, ...req.body } : t));
-  res.sendStatus(200);
-};
+  const updateTodo = (req, res) => {
+    const { id } = req.params;
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
+    if (todoIndex === -1) {
+      res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
+      return;
+    }
+    todos = todos.map((t) =>
+      t.id === parseInt(id) ? { ...t, ...req.body } : t,
+    );
+    res.sendStatus(200);
+  };
 
   app.put("/lab5/todos/:id", updateTodo);
   app.post("/lab5/todos", postNewTodo);
