@@ -1,20 +1,49 @@
-import { v4 as uuidv4 } from "uuid";
-export default function enrollmentsDao(db) {
-  function enrollUserInCourse(userId, courseId) {
-    const { enrollments } = db;
-    enrollments.push({ _id: uuidv4(), user: userId, course: courseId });
+import model from "./model";
+
+export default function EnrollmentsDao() {
+  async function findCoursesForUser(userId) {
+    const enrollments = await model.find({ user: userId }).populate("course");
+    return enrollments
+      .map((enrollment) => enrollment.course)
+      .filter((course) => course);
   }
 
-  function unEnrollUserInCourse(userId, courseId) {
-    db.enrollments = db.enrollments.filter(
-      (enrollment) =>
-        !(enrollment.user === userId && enrollment.course === courseId),
-    );
+  async function findUsersForCourse(courseId) {
+    const enrollments = await model.find({ course: courseId }).populate("user");
+    return enrollments
+      .map((enrollment) => enrollment.user)
+      .filter((user) => user);
   }
 
   function findEnrollmentsForUser(userId) {
-    return db.enrollments.filter((enrollment) => enrollment.user === userId);
+    return model.find({ user: userId });
   }
 
-  return { enrollUserInCourse, unEnrollUserInCourse, findEnrollmentsForUser };
+  async function enrollUserInCourse(userId, courseId) {
+    const existing = await model.findOne({ user: userId, course: courseId });
+    if (existing) return existing;
+    return model.create({
+      _id: `${userId}-${courseId}`,
+      user: userId,
+      course: courseId,
+      enrollmentDate: new Date(),
+    });
+  }
+
+  function unenrollUserFromCourse(userId, courseId) {
+    return model.deleteOne({ user: userId, course: courseId });
+  }
+
+  function unenrollAllUsersFromCourse(courseId) {
+    return model.deleteMany({ course: courseId });
+  }
+
+  return {
+    findCoursesForUser,
+    findUsersForCourse,
+    findEnrollmentsForUser,
+    enrollUserInCourse,
+    unenrollUserFromCourse,
+    unenrollAllUsersFromCourse,
+  };
 }
