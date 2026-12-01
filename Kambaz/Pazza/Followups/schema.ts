@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-// parent null = a discussion, parent = discussion _id = a reply to it
+// parent null = a discussion, otherwise the discussion or reply it answers
 const followupSchema = new mongoose.Schema(
   {
     _id: String,

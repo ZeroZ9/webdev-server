@@ -34,9 +34,9 @@ export const canEditPost = (post, user) =>
 export const answerRoleFor = (user) =>
   isInstructor(user) ? "INSTRUCTOR" : "STUDENT";
 
-// your group edits its answer, instructors can also fix the students' one
+// the author or an instructor edits or deletes an answer
 export const canEditAnswer = (answer, user) =>
-  !!user && (answerRoleFor(user) === answer.role || isInstructor(user));
+  !!user && (answer.author === user._id || isInstructor(user));
 
 export const canEditFollowup = (followup, user) =>
   !!user && (followup.author === user._id || isInstructor(user));

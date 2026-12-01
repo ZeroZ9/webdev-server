@@ -8,8 +8,6 @@ export default function AnswersDao() {
 
   const findAnswerById = (answerId) => model.findById(answerId);
 
-  const findAnswer = (postId, role) => model.findOne({ post: postId, role });
-
   const createAnswer = (answer) => {
     const time = now();
     return model.create({
@@ -20,11 +18,11 @@ export default function AnswersDao() {
     });
   };
 
-  // shared answer, so the author becomes whoever edited it last
-  async function updateAnswer(answerId, content, authorId) {
+  // the author stays the author, even when an instructor edits it
+  async function updateAnswer(answerId, content) {
     await model.updateOne(
       { _id: answerId },
-      { $set: { content, author: authorId, updatedAt: now() } },
+      { $set: { content, updatedAt: now() } },
     );
     return model.findById(answerId);
   }
@@ -36,7 +34,6 @@ export default function AnswersDao() {
   return {
     findAnswersForPosts,
     findAnswerById,
-    findAnswer,
     createAnswer,
     updateAnswer,
     deleteAnswer,

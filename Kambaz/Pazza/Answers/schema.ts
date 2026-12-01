@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-// one shared answer per post and role
+// any number of answers per post, role says which section it goes in
 const answerSchema = new mongoose.Schema(
   {
     _id: String,
@@ -13,5 +13,4 @@ const answerSchema = new mongoose.Schema(
   },
   { collection: "pazzaAnswers" },
 );
-answerSchema.index({ post: 1, role: 1 }, { unique: true });
 export default answerSchema;

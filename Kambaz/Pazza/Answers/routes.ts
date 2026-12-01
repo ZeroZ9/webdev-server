@@ -32,7 +32,7 @@ export default function AnswerRoutes(app) {
     res.json(await dao.findAnswersForPosts(posts.map((p) => p._id)));
   };
 
-  // you start your own group's answer, once per question
+  // students post in student's answers, instructors in instructor's answers
   const createAnswer = async (req, res) => {
     const user = currentUserOr401(req, res);
     if (!user) return;
@@ -43,15 +43,10 @@ export default function AnswerRoutes(app) {
       return res.status(400).json({ message: "Only questions get answers" });
     if (isEmpty(req.body.content))
       return res.status(400).json({ message: "Answer can't be empty" });
-    const role = answerRoleFor(user);
-    if (await dao.findAnswer(post._id, role))
-      return res
-        .status(409)
-        .json({ message: "This answer was already started, edit it instead" });
     const answer = await dao.createAnswer({
       post: post._id,
       author: user._id,
-      role,
+      role: answerRoleFor(user),
       content: req.body.content,
     });
     res.json(answer);
@@ -66,7 +61,7 @@ export default function AnswerRoutes(app) {
       return res.status(403).json({ message: "You can't edit this answer" });
     if (isEmpty(req.body.content))
       return res.status(400).json({ message: "Answer can't be empty" });
-    res.json(await dao.updateAnswer(answer._id, req.body.content, user._id));
+    res.json(await dao.updateAnswer(answer._id, req.body.content));
   };
 
   const deleteAnswer = async (req, res) => {

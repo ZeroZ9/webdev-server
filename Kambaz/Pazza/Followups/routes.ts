@@ -42,9 +42,9 @@ export default function FollowupRoutes(app) {
       return res.status(400).json({ message: "Followup can't be empty" });
     const parentId = req.body.parent ?? null;
     if (parentId) {
-      // replies only go one level deep, under a discussion of the same post
+      // reply to any discussion or reply of the same post
       const parent = await dao.findFollowupById(parentId);
-      if (!parent || parent.post !== post._id || parent.parent !== null)
+      if (!parent || parent.post !== post._id)
         return res.status(400).json({ message: "Can't reply to that" });
     }
     const followup = await dao.createFollowup({

@@ -33,9 +33,17 @@ export default function FollowupsDao() {
     return model.findById(followupId);
   }
 
-  // a discussion takes its replies with it
-  const deleteFollowup = (followupId) =>
-    model.deleteMany({ $or: [{ _id: followupId }, { parent: followupId }] });
+  // a followup takes every reply under it, however deep
+  async function deleteFollowup(followupId) {
+    const ids = [followupId];
+    let level = [followupId];
+    while (level.length > 0) {
+      const children = await model.find({ parent: { $in: level } }, { _id: 1 });
+      level = children.map((c) => c._id);
+      ids.push(...level);
+    }
+    return model.deleteMany({ _id: { $in: ids } });
+  }
 
   const deleteFollowupsForPost = (postId) => model.deleteMany({ post: postId });
 
