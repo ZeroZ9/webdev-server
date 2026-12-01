@@ -12,6 +12,7 @@ import CoursesRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
+import PazzaRoutes from "./Kambaz/Pazza/routes";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING ||
@@ -50,6 +51,7 @@ CoursesRoutes(app);
 ModuleRoutes(app);
 AssignmentRoutes(app);
 EnrollmentRoutes(app);
+PazzaRoutes(app);
 Lab5(app);
 Lab6(app);
 Hello(app);
